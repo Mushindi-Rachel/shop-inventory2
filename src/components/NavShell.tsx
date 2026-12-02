@@ -9,6 +9,7 @@ const NAV = [
   { href: "/products/new", label: "Add Item", icon: "plus" },
   { href: "/layaway", label: "Layaway", icon: "tag" },
   { href: "/categories", label: "Categories", icon: "folder" },
+  { href: "/sales", label: "Sales", icon: "cart" },
 ];
 
 function Icon({ name, className }: { name: string; className?: string }) {
