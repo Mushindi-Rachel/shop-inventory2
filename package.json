@@ -46,14 +46,13 @@
             "electron/**/*",
             "node_modules/**/*",
             "public/**/*",
-            "src/**/*",
+            ".env",
             "package.json",
             "next.config.js"
         ],
-        "asar": true,
+        "asar": false,
         "win": {
-            "target": "nsis",
-            "icon": "electron/icon.ico"
+            "target": "nsis"
         },
         "nsis": {
             "oneClick": false,

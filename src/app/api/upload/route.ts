@@ -3,8 +3,7 @@ import fs from "fs";
 import path from "path";
 import { v4 as uuidv4 } from "uuid";
 
-const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads");
-
+const UPLOAD_DIR = process.env.UPLOADS_PATH || path.join(process.cwd(), "public", "uploads");
 export async function POST(req: NextRequest) {
   const formData = await req.formData();
   const file = formData.get("file") as File | null;

@@ -4,15 +4,28 @@ import fs from "fs";
 import path from "path";
 import * as schema from "./schema";
 
-const dataDir = process.env.DB_PATH
-  ? path.dirname(process.env.DB_PATH)
-  : path.join(process.cwd(), "data");
-if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+function getDbPath() {
+  // Prefer the path set by Electron main process
+  if (process.env.DB_PATH) {
+    return process.env.DB_PATH;
+  }
+  // Fallback for normal Next.js (npm run dev / next start)
+  return path.join(process.cwd(), "data", "shop.db");
+}
 
-const dbPath = process.env.DB_PATH || path.join(dataDir, "shop.db");
+const dbPath = getDbPath();
+const dataDir = path.dirname(dbPath);
+
+console.log("[DB] Using database at:", dbPath); // keep this for debugging
+
+if (!fs.existsSync(dataDir)) {
+  fs.mkdirSync(dataDir, { recursive: true });
+}
+
 const sqlite = new Database(dbPath);
 sqlite.pragma("journal_mode = WAL");
 sqlite.pragma("foreign_keys = ON");
+
 
 sqlite.exec(`
 CREATE TABLE IF NOT EXISTS categories (

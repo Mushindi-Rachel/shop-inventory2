@@ -70,9 +70,9 @@ export default function DashboardPage() {
       </div>
 
       <div className="grid md:grid-cols-3 gap-4">
-        <div className="md:col-span-2 bg-white rounded-lg border border-ink-200 p-4">
+        <div className="md:col-span-2 min-w-0 bg-white rounded-lg border border-ink-200 p-4">
           <h2 className="font-display font-semibold text-ink-900 mb-3">Revenue — last 14 days</h2>
-          <ResponsiveContainer width="100%" height={220}>
+          <ResponsiveContainer width="100%" height={220} minWidth={0} initialDimension={{ width: 600, height: 220 }}>
             <AreaChart data={data.chartData}>
               <defs>
                 <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
@@ -89,12 +89,12 @@ export default function DashboardPage() {
           </ResponsiveContainer>
         </div>
 
-        <div className="bg-white rounded-lg border border-ink-200 p-4">
+        <div className="min-w-0 bg-white rounded-lg border border-ink-200 p-4">
           <h2 className="font-display font-semibold text-ink-900 mb-3">Top categories</h2>
           {data.topCategories.length === 0 ? (
             <p className="text-sm text-ink-400">No sales recorded yet.</p>
           ) : (
-            <ResponsiveContainer width="100%" height={220}>
+            <ResponsiveContainer width="100%" height={220} minWidth={0} initialDimension={{ width: 400, height: 220 }}>
               <BarChart data={data.topCategories} layout="vertical" margin={{ left: 10 }}>
                 <XAxis type="number" hide />
                 <YAxis dataKey="category" type="category" width={80} tick={{ fontSize: 11, fill: "#333e50" }} />
