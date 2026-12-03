@@ -4,36 +4,26 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import StatCard from "@/components/StatCard";
 import { money } from "@/lib/format";
-import {
-  ResponsiveContainer,
-  AreaChart,
-  Area,
-  XAxis,
-  YAxis,
-  Tooltip,
-  CartesianGrid,
-  BarChart,
-  Bar,
-} from "recharts";
+import RevenueChart from "@/components/RevenueChart";
 
 export default function DashboardPage() {
   const [data, setData] = useState<any>(null);
 
   
     useEffect(() => {
-  fetch("/api/dashboard")
-    .then(async (r) => {
-      if (!r.ok) {
-        console.error(await r.text());
-        return null;
-      }
-      return r.json();
-    })
-    .then((data) => {
-      if (data) setData(data);
-    })
-    .catch(console.error);
-}, []);
+    fetch("/api/dashboard")
+      .then(async (r) => {
+        if (!r.ok) {
+          console.error(await r.text());
+          return null;
+        }
+        return r.json();
+      })
+      .then((d) => {
+        if (d) setData(d);
+      })
+      .catch(console.error);
+  }, []);
 
   if (!data) {
     return <div className="text-ink-500">Loading your shop overview…</div>;
@@ -72,21 +62,7 @@ export default function DashboardPage() {
       <div className="grid md:grid-cols-3 gap-4">
         <div className="md:col-span-2 min-w-0 bg-white rounded-lg border border-ink-200 p-4">
           <h2 className="font-display font-semibold text-ink-900 mb-3">Revenue — last 14 days</h2>
-          <ResponsiveContainer width="100%" height={220} minWidth={0} initialDimension={{ width: 600, height: 220 }}>
-            <AreaChart data={data.chartData}>
-              <defs>
-                <linearGradient id="rev" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#e8a539" stopOpacity={0.5} />
-                  <stop offset="100%" stopColor="#e8a539" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#eef1f4" />
-              <XAxis dataKey="day" tick={{ fontSize: 11, fill: "#6b7a92" }} />
-              <YAxis tick={{ fontSize: 11, fill: "#6b7a92" }} width={40} />
-              <Tooltip formatter={(v: number) => money(v)} />
-              <Area type="monotone" dataKey="revenue" stroke="#c9861f" fill="url(#rev)" strokeWidth={2} />
-            </AreaChart>
-          </ResponsiveContainer>
+          <RevenueChart data={data.chartData} />
         </div>
 
         <div className="min-w-0 bg-white rounded-lg border border-ink-200 p-4">
@@ -94,14 +70,22 @@ export default function DashboardPage() {
           {data.topCategories.length === 0 ? (
             <p className="text-sm text-ink-400">No sales recorded yet.</p>
           ) : (
-            <ResponsiveContainer width="100%" height={220} minWidth={0} initialDimension={{ width: 400, height: 220 }}>
-              <BarChart data={data.topCategories} layout="vertical" margin={{ left: 10 }}>
-                <XAxis type="number" hide />
-                <YAxis dataKey="category" type="category" width={80} tick={{ fontSize: 11, fill: "#333e50" }} />
-                <Tooltip formatter={(v: number) => money(v)} />
-                <Bar dataKey="revenue" fill="#4d7c62" radius={[0, 4, 4, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <div className="space-y-3 pt-1">
+              {data.topCategories.map((c: any) => {
+                const top = Math.max(...data.topCategories.map((x: any) => x.revenue), 1);
+                return (
+                  <div key={c.category}>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span className="text-ink-800 truncate pr-2">{c.category}</span>
+                      <span className="text-ink-500 whitespace-nowrap">{money(c.revenue)}</span>
+                    </div>
+                    <div className="h-2.5 rounded bg-ink-100 overflow-hidden">
+                      <div className="h-full rounded bg-leaf" style={{ width: `${Math.max(4, (c.revenue / top) * 100)}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           )}
         </div>
       </div>
